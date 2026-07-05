@@ -1,0 +1,6 @@
+{
+  "name": "Surprise Selfie Link Generator",
+  "description": "Create customizable video-player prank links that capture a reaction photo when the viewer clicks play.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
