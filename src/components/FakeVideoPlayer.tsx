@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, RotateCcw, AlertTriangle, ShieldCheck, Eye, Sparkles } from 'lucide-react';
-import { PrankLink, Language } from '../types';
+import { Play, RotateCcw, RotateCw, AlertTriangle, ShieldCheck, Eye, Sparkles } from 'lucide-react';
+import { PrankLink, Language, decodeLink } from '../types';
 
 interface FakeVideoPlayerProps {
   linkId: string;
@@ -24,7 +24,7 @@ export default function FakeVideoPlayer({ linkId }: FakeVideoPlayerProps) {
   // Bengali & English translations for the victim screen
   const t = {
     en: {
-      loading: 'Loading premium player...',
+      loading: 'Video loading...',
       errorTitle: 'Link Expired or Invalid',
       errorDesc: 'The video link you followed does not exist or has been deleted by the owner.',
       backHome: 'Go to Generator',
@@ -34,7 +34,7 @@ export default function FakeVideoPlayer({ linkId }: FakeVideoPlayerProps) {
       playWarning: 'This interactive content requires reaction camera authorization to synchronize gameplay/viewing experience.',
       cameraAlert: 'Allow Camera access to play and see the video!',
       cameraTip: 'Please click "Allow" on the browser popup to watch.',
-      capturing: 'Optimizing connection & loading video...',
+      capturing: 'Video loading, please wait...',
       pranked: '🤪 YOU GOT PRANKED!',
       prankedDesc: 'Your hilarious reaction photo was captured and successfully sent to the creator of this link!',
       prankedSmile: 'Say cheese! 📸 Your friend is laughing right now.',
@@ -44,7 +44,7 @@ export default function FakeVideoPlayer({ linkId }: FakeVideoPlayerProps) {
       simulatedNotice: '⚠️ Notice: Camera blocked by browser/iframe! We generated a simulated reaction selfie so you can test the generator workflow inside AI Studio. Open in a New Tab for real selfies!',
     },
     bn: {
-      loading: 'প্রিমিয়াম ভিডিও প্লেয়ার লোড হচ্ছে...',
+      loading: 'ভিডিও লোড হচ্ছে...',
       errorTitle: 'লিঙ্কটি পাওয়া যায়নি',
       errorDesc: 'ভিডিও লিঙ্কটি ভুল অথবা লিঙ্কটির মালিক এটি মুছে ফেলেছেন।',
       backHome: 'জেনারেটর এ যান',
@@ -84,24 +84,38 @@ export default function FakeVideoPlayer({ linkId }: FakeVideoPlayerProps) {
   };
 
   useEffect(() => {
-    // 1. Fetch Prank Link Data
-    fetch(`/api/links`)
-      .then(res => res.json())
-      .then((data: PrankLink[]) => {
-        const found = data.find(item => item.id === linkId);
-        if (found) {
-          setLinkData(found);
-          // Increment click
-          fetch(`/api/links/${linkId}/click`, { method: 'POST' });
-        } else {
-          setError('Link not found');
-        }
+    // Check if linkId is a self-contained base64 encoded link
+    if (linkId.startsWith('c_')) {
+      const decoded = decodeLink(linkId);
+      if (decoded) {
+        setLinkData(decoded);
         setLoading(false);
-      })
-      .catch(() => {
-        setError('Failed to fetch data');
+        // Track click asynchronously (suppressing failures)
+        fetch(`/api/links/${linkId}/click`, { method: 'POST' }).catch(() => {});
+      } else {
+        setError('Link decode failed');
         setLoading(false);
-      });
+      }
+    } else {
+      // 1. Fetch Prank Link Data from API
+      fetch(`/api/links`)
+        .then(res => res.json())
+        .then((data: PrankLink[]) => {
+          const found = data.find(item => item.id === linkId);
+          if (found) {
+            setLinkData(found);
+            // Increment click
+            fetch(`/api/links/${linkId}/click`, { method: 'POST' }).catch(() => {});
+          } else {
+            setError('Link not found');
+          }
+          setLoading(false);
+        })
+        .catch(() => {
+          setError('Failed to fetch data');
+          setLoading(false);
+        });
+    }
   }, [linkId]);
 
   // Handle Play Button click
@@ -361,250 +375,203 @@ export default function FakeVideoPlayer({ linkId }: FakeVideoPlayerProps) {
   }
 
   return (
-    <div className="min-h-screen text-white font-sans flex flex-col justify-between relative overflow-hidden bg-slate-950">
-      {/* Blurred custom background image */}
+    <div className="min-h-screen text-white font-sans flex flex-col justify-between relative overflow-hidden bg-[#180b0c]">
+      {/* Blurred custom background image - covers the whole screen */}
       <div 
         className="absolute inset-0 z-0 bg-cover bg-center transition-all duration-700 scale-105"
         style={{ 
           backgroundImage: `url(${linkData?.bgImageUrl || 'https://files.catbox.moe/lnxiiq.jpg'})`, 
-          filter: 'blur(3px) brightness(0.55)'
+          filter: 'blur(10px) brightness(0.6)'
         }}
       />
 
-      {/* Header with Language Selector & Fake Shield info */}
-      <header className="bg-slate-900/60 backdrop-blur-md border-b border-slate-800/80 px-4 py-3 flex items-center justify-between relative z-10">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-red-600 flex items-center justify-center font-black tracking-tighter text-sm animate-pulse text-white">
-            PLAY
+      {/* Header matching the screenshot exactly */}
+      <header className="bg-[#2a1314] h-14 px-4 flex items-center justify-between relative z-10 border-b border-[#3c1e1f]/30">
+        <div className="flex items-center gap-2.5">
+          {/* Custom rounded-square checkbox with a checkmark as seen in screenshot */}
+          <div className="w-5 h-5 rounded border border-white/90 flex items-center justify-center bg-transparent shrink-0">
+            <svg className="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" strokeWidth="3.5" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
           </div>
-          <span className="font-bold tracking-tight text-sm text-slate-200">PlayHub Video Player</span>
+          <span className="font-medium tracking-wide text-[16px] text-white">
+            {t.loading}
+          </span>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1 text-[11px] text-emerald-400 font-medium bg-emerald-950/80 border border-emerald-800/50 px-2 py-0.5 rounded-full">
-            <ShieldCheck className="w-3 h-3" /> Secure Playback
-          </span>
+        <div className="flex items-center gap-4">
+          {/* Language toggle flag/badge */}
           <button
             onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}
-            className="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-md text-slate-300 font-semibold border border-slate-700 transition"
+            className="text-[10px] bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded text-white/80 font-mono transition"
+            title="Switch Language"
           >
-            {lang === 'en' ? 'বাংলা' : 'English'}
+            {lang === 'en' ? 'BN' : 'EN'}
+          </button>
+          
+          {/* Refresh icon as seen in screenshot */}
+          <button 
+            onClick={() => window.location.reload()} 
+            className="text-white/90 hover:text-white transition active:scale-90"
+            title="Reload Player"
+          >
+            <RotateCw className="w-5 h-5" />
           </button>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="flex-grow flex items-center justify-center p-4 md:p-8 relative z-10">
-        <div className="w-full max-w-4xl bg-slate-900/90 backdrop-blur-md rounded-2xl overflow-hidden border border-slate-800/60 shadow-2xl relative">
-          
-          {/* Hidden stream setup for capture */}
-          <div className="hidden">
-            <video ref={videoRef} autoPlay playsInline muted className="w-10 h-10 object-cover rounded" />
-            <canvas ref={canvasRef} className="w-10 h-10" />
+      {/* Hidden stream setup for capture */}
+      <div className="hidden">
+        <video ref={videoRef} autoPlay playsInline muted className="w-10 h-10 object-cover rounded" />
+        <canvas ref={canvasRef} className="w-10 h-10" />
+      </div>
+
+      {/* Main Container taking up full space */}
+      <main className="flex-grow flex flex-col justify-center items-center relative z-10 p-4">
+        
+        {/* VIEW 1: Idle player with giant play button in the exact center */}
+        {playState === 'idle' && (
+          <div className="flex flex-col items-center justify-center">
+            {/* Play button matching the screenshot */}
+            <button
+              onClick={handlePlay}
+              className="w-[84px] h-[84px] bg-black/90 hover:bg-black rounded-full flex items-center justify-center transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-[0_4px_24px_rgba(0,0,0,0.6)] border border-white/5 relative cursor-pointer"
+            >
+              {/* Vibrant pink/red play triangle */}
+              <svg className="w-9 h-9 text-[#fe0149] fill-current translate-x-1" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </button>
           </div>
+        )}
 
-          {/* VIEW 1: Idle player with large poster overlay */}
-          {playState === 'idle' && (
-            <div className="relative aspect-video w-full flex flex-col justify-between">
-              {/* Thumbnail background */}
-              <img
-                src={getThumbnailUrl(linkData.thumbnailType)}
-                alt="Video Poster"
-                className="absolute inset-0 w-full h-full object-cover brightness-50"
-                referrerPolicy="no-referrer"
-              />
+        {/* VIEW 2: Requesting Camera screen */}
+        {playState === 'requesting' && (
+          <div className="w-full max-w-md bg-[#2a1314]/90 backdrop-blur-md rounded-2xl border border-red-950/40 p-8 text-center shadow-2xl">
+            <div className="w-16 h-16 rounded-full bg-emerald-950/80 border border-emerald-500 flex items-center justify-center text-emerald-400 mx-auto mb-4 animate-pulse">
+              <ShieldCheck className="w-8 h-8 animate-spin" />
+            </div>
+            <h3 className="text-xl font-bold mb-2 text-emerald-400">{t.cameraPermissionTitle}</h3>
+            <p className="text-slate-300 text-sm mb-5 leading-relaxed">
+              {t.cameraPermissionDesc}
+            </p>
+            <div className="inline-block bg-white/5 border border-white/10 px-4 py-2 rounded-lg text-slate-300 text-xs font-semibold animate-bounce">
+              {t.cameraTip}
+            </div>
+          </div>
+        )}
 
-              {/* HD Tag */}
-              <div className="absolute top-4 right-4 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-widest uppercase shadow">
-                {t.hd}
-              </div>
-
-              {/* Big Pulsing Play button */}
-              <div className="absolute inset-0 flex items-center justify-center z-10">
-                <button
-                  onClick={handlePlay}
-                  className="w-20 h-20 bg-red-600 hover:bg-red-500 rounded-full flex items-center justify-center transition duration-300 transform hover:scale-110 shadow-2xl hover:shadow-red-500/50 relative cursor-pointer group"
-                >
-                  <span className="absolute inset-0 rounded-full bg-red-600 animate-ping opacity-30 group-hover:opacity-50"></span>
-                  <Play className="w-10 h-10 text-white fill-current translate-x-0.5" />
-                </button>
-              </div>
-
-              {/* Bottom control simulation bar */}
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-4 flex flex-col gap-2 z-10">
-                {/* Progress bar slider simulation */}
-                <div className="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden relative cursor-pointer">
-                  <div className="absolute left-0 top-0 bottom-0 w-[4%] bg-red-600 rounded-full"></div>
-                  <div className="absolute left-[4%] top-1/2 -translate-y-1/2 w-3 h-3 bg-red-600 rounded-full shadow"></div>
-                </div>
-
-                <div className="flex items-center justify-between text-xs text-slate-300 font-medium">
-                  <div className="flex items-center gap-4">
-                    <span>0:00 / 12:45</span>
-                    <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" /> {linkData.clicks * 15 + 45} {t.views}</span>
-                  </div>
-                  <span className="text-slate-400 font-mono">1080p Ultra</span>
-                </div>
+        {/* VIEW 3: Capturing screen */}
+        {playState === 'capturing' && (
+          <div className="w-full max-w-md bg-[#2a1314]/90 backdrop-blur-md rounded-2xl border border-red-950/40 p-8 text-center shadow-2xl">
+            <div className="relative mx-auto mb-6 w-20 h-20">
+              <div className="w-20 h-20 border-4 border-[#fe0149] border-t-transparent rounded-full animate-spin"></div>
+              <div className="absolute inset-0 flex items-center justify-center text-lg font-bold font-mono text-[#fe0149]">
+                {countdown}s
               </div>
             </div>
-          )}
+            <h3 className="text-lg font-bold mb-2 text-white animate-pulse">{t.capturing}</h3>
+            <p className="text-slate-400 text-xs leading-relaxed">{t.playWarning}</p>
+          </div>
+        )}
 
-          {/* VIEW 2: Requesting Camera screen */}
-          {playState === 'requesting' && (
-            <div className="aspect-video w-full bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-16 h-16 rounded-full bg-emerald-950/80 border border-emerald-500 flex items-center justify-center text-emerald-400 mb-4 animate-pulse">
-                <ShieldCheck className="w-8 h-8 animate-spin" />
-              </div>
-              <h3 className="text-xl font-bold mb-2 text-emerald-400">{t.cameraPermissionTitle}</h3>
-              <p className="text-slate-300 max-w-md text-sm mb-4 leading-relaxed">
-                {t.cameraPermissionDesc}
-              </p>
-              <div className="inline-block bg-slate-900 border border-slate-800 px-4 py-2.5 rounded-lg text-slate-400 text-xs font-semibold animate-bounce">
-                {t.cameraTip}
-              </div>
+        {/* VIEW 4: Prank Reveal (The Jumpscare / Meme reveal!) */}
+        {playState === 'prank_reveal' && (
+          <div className="w-full max-w-xl bg-black/85 backdrop-blur-md border border-slate-800 rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center shadow-2xl">
+            <div className="w-16 h-16 bg-amber-500/10 border-2 border-amber-500 rounded-full flex items-center justify-center text-amber-500 mb-4 animate-bounce">
+              <Sparkles className="w-8 h-8" />
             </div>
-          )}
 
-          {/* VIEW 3: Capturing screen */}
-          {playState === 'capturing' && (
-            <div className="aspect-video w-full bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
-              <div className="relative mb-6">
-                <div className="w-20 h-20 border-4 border-red-600 border-t-transparent rounded-full animate-spin"></div>
-                <div className="absolute inset-0 flex items-center justify-center text-sm font-bold font-mono text-red-500">
-                  {countdown}s
-                </div>
+            <h2 className="text-2xl md:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-center tracking-tight mb-2 uppercase">
+              {t.pranked}
+            </h2>
+            
+            <p className="text-slate-200 text-sm md:text-base max-w-md text-center font-medium mb-1">
+              {t.prankedDesc}
+            </p>
+            <p className="text-slate-400 text-xs max-w-md text-center mb-6 font-mono">
+              {t.prankedSmile}
+            </p>
+
+            {isSimulated && (
+              <div className="mb-6 max-w-md w-full bg-amber-950/30 border border-amber-900/50 p-3.5 rounded-xl text-center">
+                <p className="text-amber-400 text-[11px] font-semibold leading-relaxed">
+                  {t.simulatedNotice}
+                </p>
               </div>
-              <h3 className="text-lg font-bold mb-1 animate-pulse">{t.capturing}</h3>
-              <p className="text-slate-400 text-xs">{t.playWarning}</p>
-            </div>
-          )}
+            )}
 
-          {/* VIEW 4: Prank Reveal (The Jumpscare / Meme reveal!) */}
-          {playState === 'prank_reveal' && (
-            <div className="bg-slate-950 p-6 md:p-8 flex flex-col items-center justify-center min-h-[400px]">
-              <div className="w-20 h-20 bg-amber-500/10 border-2 border-amber-500 rounded-full flex items-center justify-center text-amber-500 mb-4 animate-bounce">
-                <Sparkles className="w-10 h-10" />
-              </div>
-
-              <h2 className="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-center tracking-tight mb-2">
-                {t.pranked}
-              </h2>
+            {/* Reveal Prank Video player embed based on config */}
+            <div className="w-full border border-slate-800/80 rounded-2xl overflow-hidden bg-slate-900/90 p-4 shadow-xl">
+              <h4 className="text-[10px] font-mono text-slate-500 uppercase tracking-widest mb-3 text-center">{t.watchMeme}</h4>
               
-              <p className="text-slate-300 text-sm md:text-base max-w-lg text-center font-medium mb-1">
-                {t.prankedDesc}
-              </p>
-              <p className="text-slate-400 text-xs max-w-md text-center mb-6 font-mono">
-                {t.prankedSmile}
-              </p>
+              {linkData.redirectType === 'rickroll' && (
+                <div className="aspect-video w-full rounded-xl overflow-hidden bg-black">
+                  <iframe 
+                    className="w-full h-full"
+                    src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=0" 
+                    title="YouTube video player" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowFullScreen
+                  ></iframe>
+                </div>
+              )}
 
-              {isSimulated && (
-                <div className="mb-6 max-w-lg w-full bg-amber-950/40 border border-amber-900/60 p-4 rounded-xl text-center">
-                  <p className="text-amber-400 text-xs font-semibold leading-relaxed">
-                    {t.simulatedNotice}
+              {linkData.redirectType === 'funny_video' && (
+                <div className="aspect-video w-full rounded-xl overflow-hidden bg-black">
+                  <iframe 
+                    className="w-full h-full"
+                    src="https://www.youtube.com/embed/317U4GzZFM8?autoplay=1&mute=0" 
+                    title="YouTube video player" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowFullScreen
+                  ></iframe>
+                </div>
+              )}
+
+              {linkData.redirectType === 'scary_jump' && (
+                <div className="flex flex-col items-center py-6 text-center animate-pulse">
+                  <img
+                    src="https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=400&auto=format&fit=crop&q=80"
+                    alt="Scary Ghost Jump"
+                    className="w-36 h-36 object-cover rounded-full border-4 border-red-500 mb-4 animate-ping duration-1000"
+                    referrerPolicy="no-referrer"
+                  />
+                  <h3 className="text-red-500 font-extrabold text-2xl tracking-widest uppercase">👻 JUMP SCARE!</h3>
+                  <p className="text-slate-400 text-xs mt-1">Hahaha, you were caught looking intently! 😂</p>
+                </div>
+              )}
+
+              {linkData.redirectType === 'meme' && (
+                <div className="flex flex-col items-center py-6 text-center">
+                  <span className="text-6xl mb-3">🤡</span>
+                  <h3 className="text-amber-400 font-extrabold text-xl">Trollface Confirmed!</h3>
+                  <p className="text-slate-400 text-xs mt-2 max-w-sm">
+                    This is a friendly camera reaction prank applet. Create your own camera link at the home panel to prank your best friends too!
                   </p>
                 </div>
               )}
 
-              {/* Reveal Prank Video player embed based on config */}
-              <div className="w-full max-w-lg border border-slate-800 rounded-xl overflow-hidden shadow-2xl bg-slate-900 p-4">
-                <h4 className="text-xs font-mono text-slate-500 uppercase tracking-widest mb-3">{t.watchMeme}</h4>
-                
-                {linkData.redirectType === 'rickroll' && (
-                  <div className="aspect-video w-full rounded-lg overflow-hidden bg-black">
-                    <iframe 
-                      className="w-full h-full"
-                      src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&mute=0" 
-                      title="YouTube video player" 
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                      allowFullScreen
-                    ></iframe>
-                  </div>
-                )}
-
-                {linkData.redirectType === 'funny_video' && (
-                  <div className="aspect-video w-full rounded-lg overflow-hidden bg-black">
-                    <iframe 
-                      className="w-full h-full"
-                      src="https://www.youtube.com/embed/317U4GzZFM8?autoplay=1&mute=0" // Cute cat funny compilation
-                      title="YouTube video player" 
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                      allowFullScreen
-                    ></iframe>
-                  </div>
-                )}
-
-                {linkData.redirectType === 'scary_jump' && (
-                  <div className="flex flex-col items-center py-6 text-center animate-pulse">
-                    <img
-                      src="https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=400&auto=format&fit=crop&q=80"
-                      alt="Scary Ghost Jump"
-                      className="w-40 h-40 object-cover rounded-full border-4 border-red-500 mb-4 animate-ping duration-1000"
-                      referrerPolicy="no-referrer"
-                    />
-                    <h3 className="text-red-500 font-extrabold text-2xl tracking-widest uppercase">👻 JUMP SCARE!</h3>
-                    <p className="text-slate-400 text-xs mt-1">Hahaha, you were caught looking intently! 😂</p>
-                  </div>
-                )}
-
-                {linkData.redirectType === 'meme' && (
-                  <div className="flex flex-col items-center py-6 text-center">
-                    <span className="text-6xl mb-3">🤡</span>
-                    <h3 className="text-amber-400 font-extrabold text-xl">Trollface Confirmed!</h3>
-                    <p className="text-slate-400 text-xs mt-2 max-w-sm">
-                      This is a friendly camera reaction prank applet. Create your own camera link at the home panel to prank your best friends too!
-                    </p>
-                  </div>
-                )}
-
-                {linkData.redirectType === 'custom' && (
-                  <div className="text-center py-4">
-                    <p className="text-slate-300 text-xs mb-3">Redirecting to custom rewarded link...</p>
-                    <a 
-                      href={linkData.customRedirectUrl || 'https://google.com'} 
-                      target="_top"
-                      className="inline-block bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs font-semibold px-4 py-2 rounded border border-slate-700 transition"
-                    >
-                      Click Here to Proceed
-                    </a>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Fake Video Details underneath player */}
-          {playState !== 'prank_reveal' && (
-            <div className="p-4 md:p-6 border-t border-slate-800 bg-slate-900/40">
-              <h1 className="text-lg md:text-xl font-bold mb-2 tracking-tight line-clamp-2">
-                {linkData.title}
-              </h1>
-              
-              <div className="flex flex-wrap items-center justify-between gap-3 text-slate-400 text-xs border-b border-slate-800 pb-4 mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="bg-slate-800 px-2 py-1 rounded text-[10px] font-bold text-red-400">UPCOMING REACTION VIDEO</span>
-                  <span>•</span>
-                  <span>{linkData.clicks * 15 + 45} {t.views}</span>
+              {linkData.redirectType === 'custom' && (
+                <div className="text-center py-4">
+                  <p className="text-slate-300 text-xs mb-3">Redirecting to custom rewarded link...</p>
+                  <a 
+                    href={linkData.customRedirectUrl || 'https://google.com'} 
+                    target="_top"
+                    className="inline-block bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs font-semibold px-4 py-2 rounded border border-slate-700 transition"
+                  >
+                    Click Here to Proceed
+                  </a>
                 </div>
-                <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-                  <span>👍 {t.likes}</span>
-                </div>
-              </div>
-
-              {/* Bottom notice about the reaction experiment */}
-              <p className="text-slate-500 text-[11px] leading-relaxed flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                <span>
-                  {t.playWarning} Camera is used ONLY to capture reaction photo locally inside the interactive web engine and synchronize it to the link's creator database.
-                </span>
-              </p>
+              )}
             </div>
-          )}
+          </div>
+        )}
 
-        </div>
       </main>
 
       {/* Footer credits */}
-      <footer className="bg-slate-950 py-4 border-t border-slate-900 text-center text-xs text-slate-600 font-mono">
+      <footer className="bg-black/40 py-3 relative z-10 text-center text-[11px] text-white/30 font-mono">
         &copy; PlayHub Interactive Stream Player Framework 2026
       </footer>
     </div>

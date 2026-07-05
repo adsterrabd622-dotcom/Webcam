@@ -6,7 +6,7 @@ import {
   Globe, Info, X, Send, Smartphone
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { PrankLink, Capture, Language } from '../types';
+import { PrankLink, Capture, Language, encodeLink } from '../types';
 
 interface CreatorDashboardProps {
   onLinkSelected: (id: string) => void;
@@ -71,7 +71,15 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
       tip2: 'Optionally add your Telegram Bot Token & Chat ID. When they click play, 5 pictures are taken sequentially and forwarded to your Telegram!',
       tip3: 'Copy your generated link and share it. Captured reaction selfies appear instantly below in real-time!',
       disclaimer: '⚠️ Disclaimer: This application is built strictly for harmless friend pranks, jokes, and reaction experiments. Do not use for harassment or without friendly intent.',
-      playWarning: 'Secure Connection Active'
+      playWarning: 'Secure Connection Active',
+      badgeText: '● ✦ COMPLETELY FREE TO USE',
+      heroTitle: 'Create Your First Webcam Prank Link Today',
+      heroSubtitle: 'Start without registration — generate a premium high-definition reaction link in just a few seconds.',
+      btnStart: 'Start Now →',
+      btnViewGallery: 'View Gallery',
+      ticksList1: '✓ No account required',
+      ticksList2: '✓ 100% Free Service',
+      ticksList3: '✓ Ultra HD Real-time captures'
     },
     bn: {
       appName: 'Webcam 360',
@@ -106,7 +114,15 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
       tip2: 'আপনার টেলিগ্রাম বট টোকেন এবং চ্যাট আইডি দিন। ক্যামেরা এলাউ করলেই রিলিজ বাটনে ৫টি ছবি স্বয়ংক্রিয়ভাবে উঠে সরাসরি আপনার টেলিগ্রামে চলে যাবে!',
       tip3: 'আপনার জেনারেট করা লিঙ্কটি কপি করে শেয়ার করুন। ভিক্টিমের তোলা রিঅ্যাকশন ছবিগুলো সরাসরি নিচে গ্যালারিতে ভেসে উঠবে!',
       disclaimer: '⚠️ সতর্কতা: এই প্ল্যাটফর্মটি শুধুমাত্র বন্ধুদের সাথে প্র্যাঙ্ক, কৌতুক ও মজার জন্য তৈরি। দয়া করে কাউকে হয়রানি বা ব্ল্যাকমেইল করার উদ্দেশ্যে এটি ব্যবহার করবেন না।',
-      playWarning: 'সুরক্ষিত সংযোগ সক্রিয়'
+      playWarning: 'সুরক্ষিত সংযোগ সক্রিয়',
+      badgeText: '● ✦ সম্পূর্ণ ফ্রি ব্যবহার',
+      heroTitle: 'আজই তৈরি করুন আপনার প্রথম ক্যামেরা প্র্যাঙ্ক লিঙ্ক',
+      heroSubtitle: 'রেজিস্ট্রেশন ছাড়াই শুরু করুন — মাত্র কয়েক সেকেন্ডে সম্পূর্ণ এইচডি কোয়ালিটির রিঅ্যাকশন লিঙ্ক জেনারেট করুন।',
+      btnStart: 'এখনই শুরু করুন →',
+      btnViewGallery: 'গ্যালারি দেখুন',
+      ticksList1: '✓ কোনো অ্যাকাউন্ট লাগবে না',
+      ticksList2: '✓ সম্পূর্ণ ফ্রি সার্ভিস',
+      ticksList3: '✓ এইচডি রিয়েল-টাইম ক্যাপচার'
     }
   }[lang];
 
@@ -227,7 +243,8 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
       } else {
         setLinks(prev => [savedLink, ...prev]);
         // Auto-copy full URL for newly created links
-        const fullUrl = `${window.location.origin}/?v=${savedLink.id}`;
+        const encodedId = encodeLink(savedLink);
+        const fullUrl = `${window.location.origin}/?v=${encodedId}`;
         navigator.clipboard.writeText(fullUrl);
         setCopiedId(savedLink.id);
         setTimeout(() => setCopiedId(null), 3000);
@@ -242,11 +259,12 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
   };
 
   // Copy full URL helper
-  const handleCopy = (id: string, e: React.MouseEvent) => {
+  const handleCopy = (link: PrankLink, e: React.MouseEvent) => {
     e.stopPropagation();
-    const fullUrl = `${window.location.origin}/?v=${id}`;
+    const encodedId = encodeLink(link);
+    const fullUrl = `${window.location.origin}/?v=${encodedId}`;
     navigator.clipboard.writeText(fullUrl);
-    setCopiedId(id);
+    setCopiedId(link.id);
     setTimeout(() => setCopiedId(null), 3000);
   };
 
@@ -282,17 +300,19 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#111827] font-sans selection:bg-blue-100 selection:text-blue-900">
+    <div className="min-h-screen bg-[#fcfcf9] text-[#1a3424] font-sans selection:bg-[#dce9e1] selection:text-[#1c3c2a]">
       
       {/* Top Brand Banner */}
-      <nav className="border-b border-gray-100 bg-white/90 sticky top-0 z-40 backdrop-blur-md px-4 py-3 md:px-8 flex items-center justify-between">
+      <nav className="border-b border-[#2d4c38]/10 bg-[#fcfcf9]/95 sticky top-0 z-40 backdrop-blur-md px-4 py-3.5 md:px-8 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-black tracking-tight text-sm shadow-md">
-            W360
+          <div className="w-8 h-8 rounded border border-[#2d4c38] flex items-center justify-center bg-transparent shrink-0">
+            <svg className="w-5 h-5 text-[#2d4c38]" fill="none" stroke="currentColor" strokeWidth="3" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-gray-900">
-              Webcam<span className="text-blue-600 font-extrabold">360</span>
+            <h1 className="text-xl font-bold tracking-tight text-[#1a3424]">
+              Webcam<span className="text-[#2d4c38] font-extrabold">360</span>
             </h1>
           </div>
         </div>
@@ -301,34 +321,33 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
           {/* Refresh Action */}
           <button 
             onClick={refreshData}
-            className="p-2 rounded-lg bg-gray-50 border border-gray-200 hover:bg-gray-100 transition text-gray-600"
+            className="p-2 rounded-lg bg-[#eef4f0] hover:bg-[#e2ece5] border border-[#2d4c38]/10 transition text-[#2d4c38]"
             title="Refresh statistics and gallery"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#2d4c38]' : ''}`} />
           </button>
 
           {/* Language Switcher */}
           <button
             onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 hover:bg-gray-100 transition text-gray-700 text-xs font-semibold"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#eef4f0] border border-[#2d4c38]/15 hover:bg-[#e2ece5] transition text-[#2d4c38] text-xs font-semibold"
           >
-            <Languages className="w-3.5 h-3.5 text-blue-600" />
+            <Languages className="w-3.5 h-3.5" />
             {lang === 'bn' ? 'English' : 'বাংলা'}
           </button>
         </div>
       </nav>
 
       {/* Primary Container */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-6">
         
-        {/* SECTION 1: Captured Gallery Mockups as in the Webcam360 website */}
-        <div className="mb-12">
-          <h2 className="text-3xl font-extrabold text-center text-gray-900 tracking-tight mb-8">
+        {/* SECTION 1: Captured Gallery Mockups at the top */}
+        <div id="gallery-section" className="mb-10 scroll-mt-20">
+          <h2 className="text-xl sm:text-2xl font-black text-center text-[#1a3424] tracking-tight mb-4">
             {t.capturedGallery}
           </h2>
 
-          <div className="flex flex-row justify-center items-center gap-3 sm:gap-6 md:gap-8 max-w-4xl mx-auto overflow-x-auto pb-4 px-2">
-            {/* Displaying Real Captured reaction selfies inside beautiful iPhone devices if they exist, otherwise showing beautiful placeholders! */}
+          <div className="flex flex-row justify-center items-center gap-2 sm:gap-6 max-w-4xl mx-auto pb-2 px-1">
             {[0, 1, 2].map((index) => {
               const item = captures[index];
               return (
@@ -336,26 +355,26 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                   key={index}
                   className="flex flex-col items-center shrink-0"
                 >
-                  {/* Smartphone Frame Container */}
-                  <div className="relative w-[130px] h-[260px] bg-slate-900 rounded-[24px] border-[4px] border-slate-800 shadow-xl overflow-hidden flex flex-col justify-between p-1.5 transform hover:scale-105 transition-all duration-300">
+                  {/* Smartphone Frame Container styled in cozy green frame - compact for mobile */}
+                  <div className="relative w-[90px] h-[180px] sm:w-[136px] sm:h-[272px] bg-[#223328] rounded-[16px] sm:rounded-[24px] border-[2.5px] sm:border-[4px] border-[#2d4c38] shadow-md overflow-hidden flex flex-col justify-between p-1 sm:p-1.5 transform hover:scale-102 transition-all duration-300">
                     
                     {/* iPhone Notch */}
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-3 bg-slate-800 rounded-b-lg z-20 flex items-center justify-center">
-                      <div className="w-1.5 h-1.5 rounded-full bg-slate-900 mr-1.5"></div>
-                      <div className="w-1 h-1 rounded-full bg-blue-900"></div>
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-2.5 sm:w-16 sm:h-3 bg-[#2d4c38] rounded-b-md sm:rounded-b-lg z-20 flex items-center justify-center">
+                      <div className="w-1 h-1 rounded-full bg-[#223328] mr-1"></div>
+                      <div className="w-0.5 h-0.5 sm:w-1 sm:h-1 rounded-full bg-emerald-700"></div>
                     </div>
 
                     {/* App Internal Display */}
-                    <div className="bg-white w-full h-full rounded-[18px] overflow-hidden flex flex-col relative pt-4 pb-2">
+                    <div className="bg-[#fcfcf9] w-full h-full rounded-[12px] sm:rounded-[18px] overflow-hidden flex flex-col relative pt-3 sm:pt-4 pb-1 sm:pb-2">
                       
                       {/* Internal Page header */}
-                      <div className="text-center border-b border-gray-100 pb-0.5 flex flex-col items-center">
-                        <span className="text-[7px] font-black text-blue-600 tracking-tighter leading-none">Webcam 360</span>
-                        <span className="text-[6px] font-semibold text-gray-400 mt-0.5">{t.capturedGallery}</span>
+                      <div className="text-center border-b border-[#2d4c38]/10 pb-0.5 sm:pb-1 flex flex-col items-center">
+                        <span className="text-[5px] sm:text-[7px] font-black text-[#2d4c38] tracking-tighter leading-none">Webcam 360</span>
+                        <span className="text-[4px] sm:text-[6px] font-semibold text-[#42584c] mt-0.5 sm:mt-1 leading-none">{t.capturedGallery}</span>
                       </div>
 
                       {/* Display content */}
-                      <div className="flex-grow flex flex-col items-center justify-center p-2 relative bg-gray-50">
+                      <div className="flex-grow flex flex-col items-center justify-center p-1 sm:p-1.5 relative bg-[#eef4f0]/50">
                         {item ? (
                           // Show actual reaction selfie inside phone mockup
                           <div 
@@ -369,50 +388,50 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                               referrerPolicy="no-referrer"
                             />
                             {/* Device metadata badge */}
-                            <div className="absolute bottom-0.5 left-0.5 right-0.5 bg-black/60 backdrop-blur-xs text-[5px] text-white p-0.5 rounded font-mono flex flex-col">
+                            <div className="absolute bottom-0.5 left-0.5 right-0.5 bg-black/60 backdrop-blur-[2px] text-[3.5px] sm:text-[5px] text-white p-0.5 rounded font-mono flex flex-col">
                               <span className="truncate">DEV: {parseUserAgent(item.userAgent)}</span>
                               <span>TIME: {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             </div>
                             <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-                              <Eye className="w-3 h-3 text-white" />
+                              <Eye className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
                             </div>
                           </div>
                         ) : (
-                          // Fallback mockup placeholders corresponding to indices as in high quality mock screenshots
+                          // Fallback mockup placeholders
                           index === 0 ? (
                             <div className="text-center flex flex-col items-center justify-center h-full p-0.5">
-                              <div className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-1">
-                                <Camera className="w-3.5 h-3.5" />
+                              <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-[#dce9e1] text-[#2d4c38] flex items-center justify-center mb-0.5 sm:mb-1">
+                                <Camera className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
                               </div>
-                              <p className="text-[7px] font-bold text-gray-400 leading-tight">
+                              <p className="text-[5px] sm:text-[7px] font-bold text-[#42584c] leading-tight">
                                 No images yet
                               </p>
-                              <p className="text-[5.5px] text-gray-300 mt-0.5 leading-normal">
-                                Generate a webcam link below
+                              <p className="text-[4px] sm:text-[5.5px] text-[#42584c]/70 mt-0.5 leading-normal">
+                                Generate a link
                               </p>
                             </div>
                           ) : index === 1 ? (
-                            <div className="text-center flex flex-col items-center justify-center h-full p-0.5 text-gray-400">
-                              <div className="w-7 h-7 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mb-1 animate-pulse">
-                                <Send className="w-3 h-3" />
+                            <div className="text-center flex flex-col items-center justify-center h-full p-0.5 text-[#42584c]">
+                              <div className="w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-[#dce9e1] text-[#2d4c38] flex items-center justify-center mb-0.5 sm:mb-1 animate-pulse">
+                                <Send className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                               </div>
-                              <p className="text-[7px] font-bold text-gray-500 leading-tight">Fast Forwarding</p>
-                              <p className="text-[5.5px] text-gray-300 mt-0.5 leading-normal max-w-[80px]">
-                                Real-time photos sent to Telegram Bot
+                              <p className="text-[5px] sm:text-[7px] font-bold text-[#2d4c38] leading-tight">Fast Forwarding</p>
+                              <p className="text-[4px] sm:text-[5.5px] text-[#42584c]/70 mt-0.5 leading-normal max-w-[60px] sm:max-w-[80px]">
+                                Real-time Telegram forward
                               </p>
                             </div>
                           ) : (
                             // Telegram Notification Mockup Chat screen
-                            <div className="w-full h-full flex flex-col justify-end text-[5px] font-sans p-0.5">
-                              <div className="bg-blue-500 text-white p-0.5 rounded-md max-w-[90px] self-start mb-1 shadow leading-tight">
-                                <p className="font-bold">@webcam360orgbot</p>
-                                <p className="mt-0.5">🔔 Captured reaction!</p>
+                            <div className="w-full h-full flex flex-col justify-end text-[4px] sm:text-[5px] font-sans p-0.5">
+                              <div className="bg-[#2d4c38] text-white p-0.5 rounded-md max-w-[65px] sm:max-w-[90px] self-start mb-0.5 sm:mb-1 shadow leading-tight">
+                                <p className="font-bold">@webcam360org</p>
+                                <p className="mt-0.5">🔔 Captured!</p>
                               </div>
-                              <div className="bg-gray-200 text-gray-800 p-0.5 rounded-md max-w-[80px] self-end mb-1 leading-tight">
-                                <p>Delivering selfie photo...</p>
+                              <div className="bg-gray-200 text-gray-800 p-0.5 rounded-md max-w-[55px] sm:max-w-[80px] self-end mb-0.5 sm:mb-1 leading-tight">
+                                <p>Selfie loading...</p>
                               </div>
-                              <div className="bg-blue-500 text-white p-0.5 rounded-md max-w-[90px] self-start shadow leading-none">
-                                <p>📸 Photo Attached</p>
+                              <div className="bg-[#2d4c38] text-white p-0.5 rounded-md max-w-[65px] sm:max-w-[90px] self-start shadow leading-none">
+                                <p>📸 Photo Sent</p>
                               </div>
                             </div>
                           )
@@ -420,10 +439,10 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                       </div>
 
                       {/* Internal Page Button */}
-                      <div className="px-1.5 pt-1">
+                      <div className="px-1 sm:px-1.5 pt-0.5 sm:pt-1">
                         <button 
                           onClick={() => openModal()}
-                          className="w-full py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-[6px] font-black uppercase tracking-wider transition leading-none"
+                          className="w-full py-0.5 sm:py-1 bg-[#2d4c38] hover:bg-[#1b3023] text-white rounded text-[4.5px] sm:text-[6px] font-black uppercase tracking-wider transition leading-none cursor-pointer"
                         >
                           + Create Link
                         </button>
@@ -437,66 +456,90 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
           </div>
         </div>
 
-        {/* SECTION 2: Your Webcam Links & Giant styled Actions */}
-        <div className="mt-16 bg-gray-50/50 border border-gray-100 rounded-3xl p-8 md:p-12 text-center max-w-4xl mx-auto">
-          <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight mb-8">
-            {t.yourWebcamLinks}
-          </h2>
+        {/* GIANT HERO CARD MATCHING THE SCREENSHOT EXACTLY */}
+        <div className="relative mb-14 max-w-4xl mx-auto border-2 border-[#2d4c38] bg-gradient-to-b from-[#eef4f0] via-[#f7f9f7] to-[#fcfcf9] rounded-[36px] sm:rounded-[48px] p-8 md:p-14 text-center shadow-[0_12px_44px_rgba(45,76,56,0.06)] overflow-hidden">
+          
+          {/* Spark Badge */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#dce9e1] text-[#1c3c2a] border border-[#b2d1be]/40 rounded-full text-xs font-semibold tracking-wide uppercase mb-6 shadow-sm animate-pulse">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#2d4c38]" />
+            <span>{t.badgeText}</span>
+          </div>
 
-          {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-lg mx-auto mb-6">
+          {/* Title and Subtitle */}
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#1a3424] leading-[1.25] tracking-tight mb-5 max-w-3xl mx-auto font-sans">
+            {t.heroTitle}
+          </h2>
+          <p className="text-sm sm:text-base text-[#42584c] max-w-2xl mx-auto font-medium leading-relaxed mb-10">
+            {t.heroSubtitle}
+          </p>
+
+          {/* Buttons matching screenshot exactly */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto mb-10">
             <button
               onClick={() => openModal()}
-              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2.5 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white text-base font-extrabold rounded-2xl shadow-lg shadow-blue-200 hover:shadow-blue-300 transition duration-150 transform active:scale-95 cursor-pointer"
+              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2.5 px-8 py-4 bg-[#2d4c38] hover:bg-[#203628] text-white text-base font-extrabold rounded-full shadow-[0_6px_20px_rgba(45,76,56,0.25)] transition duration-150 transform hover:scale-102 active:scale-98 cursor-pointer"
             >
-              <LinkIcon className="w-5 h-5 stroke-[2.5]" />
-              {t.btnGenerateLink}
+              <span>{t.btnStart}</span>
             </button>
 
             <button
-              onClick={handleDownloadAppMock}
-              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2.5 px-8 py-4 bg-[#16a34a] hover:bg-[#15803d] text-white text-base font-extrabold rounded-2xl shadow-lg shadow-green-200 hover:shadow-green-300 transition duration-150 transform active:scale-95 cursor-pointer"
+              onClick={() => {
+                const galleryEl = document.getElementById('gallery-section');
+                if (galleryEl) galleryEl.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2.5 px-8 py-4 bg-transparent border-2 border-[#2d4c38] text-[#2d4c38] hover:bg-[#2d4c38]/5 text-base font-extrabold rounded-full transition duration-150 transform hover:scale-102 active:scale-98 cursor-pointer"
             >
-              <Download className="w-5 h-5 stroke-[2.5]" />
-              {t.btnDownloadApp}
+              <span>{t.btnViewGallery}</span>
             </button>
           </div>
 
-          {/* Bot mention info */}
-          <p className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer mb-10">
-            Try <span className="font-bold">@webcam360orgbot</span> Telegram Bot
-          </p>
+          {/* Bottom Checks list */}
+          <div className="text-[#2d4c38] font-bold text-xs sm:text-sm tracking-wide border-t border-[#2d4c38]/10 pt-6 flex flex-wrap justify-center gap-x-6 gap-y-3">
+            <span>{t.ticksList1}</span>
+            <span className="text-[#2d4c38]/30 hidden sm:inline">•</span>
+            <span>{t.ticksList2}</span>
+            <span className="text-[#2d4c38]/30 hidden sm:inline">•</span>
+            <span>{t.ticksList3}</span>
+          </div>
+        </div>
+
+        {/* SECTION 2: Your Webcam Links List */}
+        <div className="mt-14 bg-[#eef4f0]/50 border border-[#2d4c38]/10 rounded-3xl p-6 md:p-10 text-center max-w-4xl mx-auto shadow-xs">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#1a3424] tracking-tight mb-6">
+            {t.yourWebcamLinks}
+          </h2>
 
           {/* Links list */}
-          <div className="space-y-4 text-left max-w-2xl mx-auto">
+          <div className="space-y-4 text-left max-w-2xl mx-auto mt-6">
             {links.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center text-gray-400 font-medium">
-                No links available. Click "Generate Webcam Link" to create one!
+              <div className="bg-[#fcfcf9] rounded-2xl border border-[#2d4c38]/10 p-8 text-center text-[#42584c] font-medium text-sm">
+                No links available. Click "Start Now" to generate one!
               </div>
             ) : (
               links.map((link) => {
-                const fullUrl = `${window.location.origin}/?v=${link.id}`;
+                const encodedId = encodeLink(link);
+                const fullUrl = `${window.location.origin}/?v=${encodedId}`;
                 return (
                   <div 
                     key={link.id}
                     onClick={() => onLinkSelected(link.id)}
-                    className="bg-white rounded-2xl border border-gray-200/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs hover:shadow-md transition cursor-pointer relative group"
+                    className="bg-[#fcfcf9] rounded-2xl border border-[#2d4c38]/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs hover:shadow-md transition cursor-pointer relative group"
                   >
                     <div className="flex items-start gap-4">
                       {/* Globe/Link Graphic Icon */}
-                      <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
+                      <div className="w-11 h-11 rounded-xl bg-[#eef4f0] text-[#2d4c38] flex items-center justify-center shrink-0">
                         <Globe className="w-5 h-5" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-gray-900 tracking-tight text-base">
+                          <span className="font-extrabold text-[#1a3424] tracking-tight text-base">
                             {link.id}
                           </span>
-                          <span className="text-[10px] font-bold bg-gray-100 px-2 py-0.5 rounded text-gray-500 font-mono">
+                          <span className="text-[10px] font-bold bg-[#eef4f0] px-2 py-0.5 rounded text-[#2d4c38] font-mono">
                             👁️ {link.clicks} clicks • 📸 {link.capturesCount} pictures
                           </span>
                         </div>
-                        <p className="text-xs text-blue-600 break-all select-all mt-1">
+                        <p className="text-xs text-[#2d4c38] hover:underline break-all select-all mt-1">
                           {fullUrl}
                         </p>
                       </div>
@@ -509,29 +552,29 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                           e.stopPropagation();
                           openModal(link);
                         }}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 hover:border-gray-300 bg-white text-xs font-bold text-gray-700 hover:bg-gray-50 transition"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2d4c38]/15 bg-[#fcfcf9] text-xs font-bold text-[#2d4c38] hover:bg-[#eef4f0] transition cursor-pointer"
                       >
-                        <Edit2 className="w-3.5 h-3.5 text-blue-600" />
+                        <Edit2 className="w-3.5 h-3.5" />
                         {t.edit}
                       </button>
 
                       {/* Copy Button */}
                       <button
-                        onClick={(e) => handleCopy(link.id, e)}
-                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition ${
+                        onClick={(e) => handleCopy(link, e)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${
                           copiedId === link.id
-                            ? 'bg-blue-50 border-blue-200 text-blue-600'
-                            : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                            ? 'bg-[#dce9e1] border-[#b2d1be]/80 text-[#1c3c2a]'
+                            : 'border-[#2d4c38]/15 bg-[#fcfcf9] text-[#2d4c38] hover:bg-[#eef4f0]'
                         }`}
                       >
                         {copiedId === link.id ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-blue-600" />
+                            <Check className="w-3.5 h-3.5" />
                             {t.copied}
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5 text-gray-400" />
+                            <Copy className="w-3.5 h-3.5 text-[#2d4c38]/60" />
                             {t.copy}
                           </>
                         )}
@@ -540,7 +583,7 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                       {/* Delete Button */}
                       <button
                         onClick={(e) => handleDeleteLink(link.id, e)}
-                        className="p-2 rounded-lg hover:bg-red-50 hover:text-red-600 text-gray-400 transition"
+                        className="p-2 rounded-lg hover:bg-red-50 hover:text-red-600 text-gray-400 transition cursor-pointer"
                         title="Delete Link"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -554,9 +597,9 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
         </div>
 
         {/* Setup instruction details */}
-        <div className="max-w-3xl mx-auto mt-16 bg-gray-50 rounded-2xl p-6 border border-gray-100 text-xs text-gray-500 space-y-4">
-          <h4 className="font-extrabold text-gray-800 flex items-center gap-2 text-sm">
-            <Info className="w-4 h-4 text-blue-600 shrink-0" />
+        <div className="max-w-3xl mx-auto mt-14 bg-[#eef4f0]/50 rounded-2xl p-6 border border-[#2d4c38]/10 text-xs text-[#42584c] space-y-4">
+          <h4 className="font-extrabold text-[#1a3424] flex items-center gap-2 text-sm">
+            <Info className="w-4 h-4 text-[#2d4c38] shrink-0" />
             {t.tipsTitle}
           </h4>
           <ul className="list-disc list-inside space-y-2 pl-1 leading-relaxed">
@@ -564,8 +607,8 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
             <li>{t.tip2}</li>
             <li>{t.tip3}</li>
           </ul>
-          <p className="text-[10px] text-red-500/90 font-medium pt-2 border-t border-gray-200/60 leading-relaxed flex items-start gap-1.5">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-500" />
+          <p className="text-[10px] text-red-600 font-medium pt-2 border-t border-[#2d4c38]/10 leading-relaxed flex items-start gap-1.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{t.disclaimer}</span>
           </p>
         </div>
@@ -590,16 +633,16 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
               initial={{ scale: 0.95, opacity: 0, y: 15 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 15 }}
-              className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden z-10"
+              className="relative w-full max-w-xl bg-[#fcfcf9] rounded-3xl shadow-2xl border border-[#2d4c38]/15 overflow-hidden z-10"
             >
               {/* Header */}
-              <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-                <h3 className="text-lg font-black text-gray-900">
+              <div className="p-6 border-b border-[#2d4c38]/10 flex items-center justify-between bg-[#eef4f0]/30">
+                <h3 className="text-lg font-black text-[#1a3424]">
                   {editingLink ? t.editModalTitle : t.createModalTitle}
                 </h3>
                 <button 
                   onClick={() => setIsModalOpen(false)}
-                  className="p-1 rounded-full hover:bg-gray-100 text-gray-400 transition"
+                  className="p-1.5 rounded-full hover:bg-[#eef4f0] text-[#2d4c38] transition cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -609,7 +652,7 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
               <form onSubmit={handleSubmit} className="p-6 space-y-4">
                 {/* Title */}
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-[#2d4c38] uppercase tracking-wider mb-1">
                     {t.fieldTitle}
                   </label>
                   <input 
@@ -618,13 +661,13 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                     placeholder={t.fieldTitlePlaceholder}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#2d4c38]/15 focus:border-[#2d4c38] text-sm focus:outline-none focus:ring-1 focus:ring-[#2d4c38] transition bg-white"
                   />
                 </div>
 
                 {/* Custom Background Image URL */}
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1 flex items-center gap-1">
+                  <label className="block text-xs font-bold text-[#2d4c38] uppercase tracking-wider mb-1 flex items-center gap-1">
                     {t.fieldBgImage}
                   </label>
                   <input 
@@ -632,9 +675,9 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                     placeholder={t.fieldBgImagePlaceholder}
                     value={bgImageUrl}
                     onChange={(e) => setBgImageUrl(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#2d4c38]/15 focus:border-[#2d4c38] text-sm focus:outline-none focus:ring-1 focus:ring-[#2d4c38] transition bg-white"
                   />
-                  <p className="text-[10px] text-gray-400 mt-1 leading-relaxed">
+                  <p className="text-[10px] text-[#42584c] mt-1 leading-relaxed">
                     Provides a realistic background image for the player interface, giving a clean and persuasive environment.
                   </p>
                 </div>
@@ -642,7 +685,7 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                 {/* Telegram Bot Config */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-[#2d4c38] uppercase tracking-wider mb-1">
                       {t.fieldTelegramToken}
                     </label>
                     <input 
@@ -650,11 +693,11 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                       placeholder={t.fieldTelegramTokenPlaceholder}
                       value={telegramBotToken}
                       onChange={(e) => setTelegramBotToken(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition font-mono"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#2d4c38]/15 focus:border-[#2d4c38] text-sm focus:outline-none focus:ring-1 focus:ring-[#2d4c38] transition font-mono bg-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-[#2d4c38] uppercase tracking-wider mb-1">
                       {t.fieldTelegramChatId}
                     </label>
                     <input 
@@ -662,12 +705,12 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                       placeholder={t.fieldTelegramChatIdPlaceholder}
                       value={telegramChatId}
                       onChange={(e) => setTelegramChatId(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition font-mono"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#2d4c38]/15 focus:border-[#2d4c38] text-sm focus:outline-none focus:ring-1 focus:ring-[#2d4c38] transition font-mono bg-white"
                     />
                   </div>
                 </div>
-                <p className="text-[10px] text-blue-600/90 leading-relaxed bg-blue-50/50 p-2.5 rounded-lg border border-blue-100 flex items-start gap-1.5">
-                  <Send className="w-3.5 h-3.5 mt-0.5 text-blue-600 shrink-0" />
+                <p className="text-[10px] text-[#2d4c38]/90 leading-relaxed bg-[#eef4f0]/60 p-2.5 rounded-lg border border-[#2d4c38]/15 flex items-start gap-1.5">
+                  <Send className="w-3.5 h-3.5 mt-0.5 text-[#2d4c38] shrink-0" />
                   <span>
                     When configured, Webcam360 will automatically post all 5 reaction pictures in high quality to your Telegram bot. Use @userinfobot to find your Chat ID.
                   </span>
@@ -675,13 +718,13 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
 
                 {/* Action select */}
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-[#2d4c38] uppercase tracking-wider mb-1">
                     {t.fieldRedirect}
                   </label>
                   <select
                     value={redirectType}
                     onChange={(e) => setRedirectType(e.target.value as any)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition cursor-pointer bg-white"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#2d4c38]/15 focus:border-[#2d4c38] text-sm focus:outline-none focus:ring-1 focus:ring-[#2d4c38] transition cursor-pointer bg-white"
                   >
                     <option value="funny_video">Funny Cat Compilation 🐱</option>
                     <option value="rickroll">VGA/GTA 6 Leak (Rickroll) 🎮</option>
@@ -694,7 +737,7 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                 {/* Custom Redirection URL */}
                 {redirectType === 'custom' && (
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-[#2d4c38] uppercase tracking-wider mb-1">
                       {t.fieldCustomRedirect}
                     </label>
                     <input 
@@ -703,24 +746,24 @@ export default function CreatorDashboard({ onLinkSelected }: CreatorDashboardPro
                       placeholder="https://example.com/your-gift-or-video"
                       value={customRedirectUrl}
                       onChange={(e) => setCustomRedirectUrl(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#2d4c38]/15 focus:border-[#2d4c38] text-sm focus:outline-none focus:ring-1 focus:ring-[#2d4c38] transition bg-white"
                     />
                   </div>
                 )}
 
                 {/* Actions */}
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 mt-6">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#2d4c38]/10 mt-6">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-50 transition"
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold text-[#42584c] hover:bg-[#eef4f0] transition cursor-pointer"
                   >
                     {t.btnCancel}
                   </button>
                   <button
                     type="submit"
                     disabled={creating}
-                    className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md disabled:opacity-50"
+                    className="px-6 py-2.5 bg-[#2d4c38] hover:bg-[#1b3023] text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md disabled:opacity-50"
                   >
                     <Plus className="w-4 h-4 stroke-[2.5]" />
                     {creating ? t.btnCreating : t.btnSave}
