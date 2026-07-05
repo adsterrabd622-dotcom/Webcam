@@ -82,15 +82,13 @@ let captures: Capture[] = [
   }
 ];
 
-async function startServer() {
-  const app = express();
-  const PORT = 3000;
+const app = express();
 
-  // Increase payload size limit to accept base64-encoded images from the webcam
-  app.use(express.json({ limit: '50mb' }));
-  app.use(express.urlencoded({ limit: '50mb', extended: true }));
+// Increase payload size limit to accept base64-encoded images from the webcam
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
-  // API Endpoints
+// API Endpoints
   
   // Get all prank links
   app.get('/api/links', (req, res) => {
@@ -260,25 +258,34 @@ async function startServer() {
   });
 
   // Vite Integration
-  if (process.env.NODE_ENV !== 'production') {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+  async function startLocalServer() {
+    const PORT = 3000;
+    if (process.env.NODE_ENV !== 'production') {
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } else {
+      const distPath = path.join(process.cwd(), 'dist');
+      app.use(express.static(distPath));
+      app.get('*', (req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
+    }
+
+    if (!process.env.VERCEL) {
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(`[Server] Running on http://0.0.0.0:${PORT}`);
+      });
+    }
+  }
+
+  // Only run the server and dev/static middleware if not on Vercel
+  if (!process.env.VERCEL) {
+    startLocalServer().catch((err) => {
+      console.error('[Server] Failed to start:', err);
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[Server] Running on http://0.0.0.0:${PORT}`);
-  });
-}
-
-startServer().catch((err) => {
-  console.error('[Server] Failed to start:', err);
-});
+  export default app;
